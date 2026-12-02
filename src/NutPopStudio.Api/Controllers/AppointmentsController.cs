@@ -1,12 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using NutPopStudio.Api.Data;
 using NutPopStudio.Api.Dtos;
-using NutPopStudio.Api.Models;
 using NutPopStudio.Api.Services;
 
 namespace NutPopStudio.Api.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class AppointmentsController : ControllerBase
@@ -19,44 +18,46 @@ public class AppointmentsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Appointment>>> GetAppointments()
+    public async Task<ActionResult<IEnumerable<AppointmentDto>>> GetAppointments()
     {
-        return await _appointmentService.GetAllAsync();
+        var appointments = await _appointmentService.GetAllAsync();
+
+        return Ok(appointments);
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<Appointment>> GetAppointmentById(int id)
+    public async Task<ActionResult<AppointmentDto>> GetAppointmentById(int id)
     {
         var appointment = await _appointmentService.GetByIdAsync(id);
 
         if (appointment == null)
             return NotFound();
 
-        return appointment;
+        return Ok(appointment);
     }
 
     [HttpPost]
-    public async Task<ActionResult<Appointment>> CreateAppointment(Appointment appointment)
+    public async Task<ActionResult<AppointmentDto>> CreateAppointment(CreateAppointmentDto dto)
     {
-        var created =
+        var appointment =
             await _appointmentService
-                .CreateAsync(appointment);
+                .CreateAsync(dto);
 
-        if (created == null)
+        if (appointment == null)
             return BadRequest("Patient not found.");
 
         return CreatedAtAction(
             nameof(GetAppointmentById),
-            new { id = created.Id },
-            created);
+            new { id = appointment.Id },
+            appointment);
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateAppointment(int id, Appointment appointment)
+    public async Task<IActionResult> UpdateAppointment(int id, UpdateAppointmentDto dto)
     {
         var updated =
             await _appointmentService
-                .UpdateAsync(id, appointment);
+                .UpdateAsync(id, dto);
 
         if (!updated)
             return NotFound();
@@ -80,8 +81,10 @@ public class AppointmentsController : ControllerBase
     [HttpGet("upcoming")]
     public async Task<ActionResult<IEnumerable<UpcomingAppointmentDto>>> GetUpcomingAppointments()
     {
-        return Ok(
+        var appointments =
             await _appointmentService
-                .GetUpcomingAppointmentsAsync());
+                .GetUpcomingAppointmentsAsync();
+
+        return Ok(appointments);
     }
 }

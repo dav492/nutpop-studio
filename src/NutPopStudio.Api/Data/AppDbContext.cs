@@ -14,6 +14,7 @@ public class AppDbContext : DbContext
     public DbSet<Measurement> Measurements => Set<Measurement>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<MealPlan> MealPlans => Set<MealPlan>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

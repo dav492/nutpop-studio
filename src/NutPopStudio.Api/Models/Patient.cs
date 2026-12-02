@@ -19,4 +19,5 @@ public class Patient
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public ICollection<Measurement> Measurements { get; set; } = new List<Measurement>();
     public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
+    public ICollection<MealPlan> MealPlans { get; set; } = new List<MealPlan>();
 }

@@ -131,6 +131,12 @@ public class PatientService
             .OrderBy(a => a.AppointmentDate)
             .FirstOrDefaultAsync();
 
+        var activeMealPlan = await _context.MealPlans
+            .Include(mp => mp.Patient)
+            .Where(mp => mp.PatientId == patientId && mp.IsActive)
+            .OrderByDescending(mp => mp.CreatedAt)
+            .FirstOrDefaultAsync();
+
         return new PatientDashboardDto
         {
             Patient = new PatientSummaryDto
@@ -154,6 +160,8 @@ public class PatientService
                         latestMeasurement.MeasurementDate
                 },
 
+            
+
             Progress = progress,
 
             NextAppointment = nextAppointment == null
@@ -165,7 +173,28 @@ public class PatientService
                         nextAppointment.AppointmentDate,
                     Status = nextAppointment.Status,
                     Notes = nextAppointment.Notes
-                }
+                },
+
+            ActiveMealPlan = activeMealPlan == null 
+                ? null 
+                : MapMealPlan(activeMealPlan)
         };
     }
+
+    private static MealPlanDto MapMealPlan(MealPlan mealPlan)
+    {
+        return new MealPlanDto
+        {
+            Id = mealPlan.Id,
+            PatientId = mealPlan.PatientId,
+            PatientName = mealPlan.Patient == null
+                ? string.Empty
+                : $"{mealPlan.Patient.Name} {mealPlan.Patient.Surname}",
+            Title = mealPlan.Title,
+            Content = mealPlan.Content,
+            IsActive = mealPlan.IsActive,
+            CreatedAt = mealPlan.CreatedAt
+        };
+    }
+
 }

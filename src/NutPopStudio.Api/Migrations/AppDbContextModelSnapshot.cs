@@ -43,6 +43,37 @@ namespace NutPopStudio.Api.Migrations
                     b.ToTable("Appointments");
                 });
 
+            modelBuilder.Entity("NutPopStudio.Api.Models.MealPlan", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PatientId");
+
+                    b.ToTable("MealPlans");
+                });
+
             modelBuilder.Entity("NutPopStudio.Api.Models.Measurement", b =>
                 {
                     b.Property<int>("Id")
@@ -147,6 +178,17 @@ namespace NutPopStudio.Api.Migrations
                     b.Navigation("Patient");
                 });
 
+            modelBuilder.Entity("NutPopStudio.Api.Models.MealPlan", b =>
+                {
+                    b.HasOne("NutPopStudio.Api.Models.Patient", "Patient")
+                        .WithMany("MealPlans")
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Patient");
+                });
+
             modelBuilder.Entity("NutPopStudio.Api.Models.Measurement", b =>
                 {
                     b.HasOne("NutPopStudio.Api.Models.Patient", "Patient")
@@ -161,6 +203,8 @@ namespace NutPopStudio.Api.Migrations
             modelBuilder.Entity("NutPopStudio.Api.Models.Patient", b =>
                 {
                     b.Navigation("Appointments");
+
+                    b.Navigation("MealPlans");
 
                     b.Navigation("Measurements");
                 });

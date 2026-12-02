@@ -10,6 +10,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddScoped<PatientService>();
 builder.Services.AddScoped<AppointmentService>();
+builder.Services.AddScoped<MealPlanService>();
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {

@@ -11,4 +11,7 @@ public class PatientDashboardDto
     public PatientProgressDto? Progress { get; set; }
 
     public AppointmentSummaryDto? NextAppointment { get; set; }
+
+    public MealPlanDto? ActiveMealPlan { get; set; }
+
 }

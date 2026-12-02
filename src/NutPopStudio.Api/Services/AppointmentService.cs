@@ -14,53 +14,61 @@ public class AppointmentService
         _context = context;
     }
 
-    public async Task<List<Appointment>> GetAllAsync()
+    public async Task<List<AppointmentDto>> GetAllAsync()
     {
         return await _context.Appointments
+            .Include(a => a.Patient)
             .OrderBy(a => a.AppointmentDate)
+            .Select(a => ToDto(a))
             .ToListAsync();
     }
 
-    public async Task<Appointment?> GetByIdAsync(int id)
+    public async Task<AppointmentDto?> GetByIdAsync(int id)
     {
         return await _context.Appointments
-            .FirstOrDefaultAsync(a => a.Id == id);
+            .Include(a => a.Patient)
+            .Where(a => a.Id == id)
+            .Select(a => ToDto(a))           
+            .FirstOrDefaultAsync();
     }
 
-    public async Task<Appointment?> CreateAsync(
-        Appointment appointment)
+    public async Task<AppointmentDto?> CreateAsync(CreateAppointmentDto dto)
     {
-        var patientExists = await _context.Patients
-            .AnyAsync(p => p.Id == appointment.PatientId);
+        var patient = await _context.Patients
+            .FirstOrDefaultAsync(
+                p => p.Id == dto.PatientId);
 
-        if (!patientExists)
+        if (patient == null)
             return null;
+
+        var appointment = new Appointment
+        {
+            PatientId = dto.PatientId,
+            AppointmentDate = dto.AppointmentDate,
+            Notes = dto.Notes,
+            Status = AppointmentStatus.Scheduled
+        };
 
         _context.Appointments.Add(appointment);
 
         await _context.SaveChangesAsync();
 
-        return appointment;
+        return ToDto(appointment);
     }
 
     public async Task<bool> UpdateAsync(
         int id,
-        Appointment appointment)
+        UpdateAppointmentDto dto)
     {
-        var existing = await _context.Appointments
+        var appointment = await _context.Appointments
             .FirstOrDefaultAsync(a => a.Id == id);
 
-        if (existing == null)
+        if (appointment == null)
             return false;
 
-        existing.AppointmentDate =
-            appointment.AppointmentDate;
-
-        existing.Status =
-            appointment.Status;
-
-        existing.Notes =
-            appointment.Notes;
+        appointment.AppointmentDate = dto.AppointmentDate;
+        appointment.Status = dto.Status;
+        appointment.Notes = dto.Notes;
 
         await _context.SaveChangesAsync();
 
@@ -82,8 +90,7 @@ public class AppointmentService
         return true;
     }
 
-    public async Task<List<UpcomingAppointmentDto>>
-        GetUpcomingAppointmentsAsync()
+    public async Task<List<UpcomingAppointmentDto>> GetUpcomingAppointmentsAsync()
     {
         return await _context.Appointments
             .Include(a => a.Patient)
@@ -99,5 +106,19 @@ public class AppointmentService
                 Notes = a.Notes
             })
             .ToListAsync();
+    }
+
+    private static AppointmentDto ToDto(Appointment appointment)
+    {
+        return new AppointmentDto
+        {
+            Id = appointment.Id,
+            PatientId = appointment.PatientId,
+            PatientName =
+                $"{appointment.Patient!.Name} {appointment.Patient.Surname}",
+            AppointmentDate = appointment.AppointmentDate,
+            Status = appointment.Status,
+            Notes = appointment.Notes
+        };
     }
 }
